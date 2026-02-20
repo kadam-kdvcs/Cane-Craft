@@ -1,0 +1,15 @@
+{
+  "type": "canecraft:juicer",
+
+  "ingredient": {
+    "item": "minecraft:sugar_cane",
+    "count": 3
+  },
+
+  "fluid": {
+    "FluidName": "minecraft:water",
+    "Amount": 250
+  },
+
+  "maxProgress": 100
+}

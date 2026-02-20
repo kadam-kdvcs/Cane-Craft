@@ -1,0 +1,11 @@
+{
+  "tab.cane_craft": "甘蔗工艺",
+  "item.canecraft.cane_juice": "甘蔗汁",
+  "item.canecraft.molasses": "糖蜜",
+  "item.canecraft.bagasse": "蔗渣",
+  "item.canecraft.brown_sugar": "红糖",
+  "block.canecraft.juicer": "榨汁机",
+
+  "canecraft.tooltip.liquid.amount": "%s mB",
+  "canecraft.tooltip.liquid.amount.with.capacity": "%s / %s mB"
+}

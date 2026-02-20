@@ -1,0 +1,10 @@
+{
+  "tab.cane_craft": "Cane Craft",
+  "item.canecraft.cane_juice": "Cane Juice",
+  "item.canecraft.molasses": "Molasses",
+  "item.canecraft.bagasse": "Bagasse",
+  "item.canecraft.brown_sugar": "Brown Sugar",
+  "block.canecraft.juicer": "Juicer",
+  "canecraft.tooltip.liquid.amount": "%s mB",
+  "canecraft.tooltip.liquid.amount.with.capacity": "%s / %s mB"
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "canecraft:block/juicer", "y": 180 },
+    "facing=south": { "model": "canecraft:block/juicer" },
+    "facing=west":  { "model": "canecraft:block/juicer", "y": 90 },
+    "facing=east":  { "model": "canecraft:block/juicer", "y": 270 }
+  }
+}
