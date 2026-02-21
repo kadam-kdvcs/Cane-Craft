@@ -5,6 +5,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import org.kdvcs.canecraft.CaneCraft;
+import org.kdvcs.canecraft.client.renderer.BoilingPotBlockEntityRenderer;
 import org.kdvcs.canecraft.client.renderer.JuicerBlockEntityRenderer;
 import org.kdvcs.canecraft.init.CaneCraftBlockEntities;
 
@@ -16,6 +17,10 @@ public class CaneCraftClientEvents {
         event.registerBlockEntityRenderer(
                 CaneCraftBlockEntities.JUICER_BE.get(),
                 JuicerBlockEntityRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                CaneCraftBlockEntities.BOILING_POT_BE.get(),
+                BoilingPotBlockEntityRenderer::new
         );
     }
 }

@@ -9,6 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
 import org.kdvcs.canecraft.item.base.BottledDrinkItem;
+import org.kdvcs.canecraft.item.base.FluidBottleItem;
 import org.kdvcs.canecraft.item.food.CaneCraftFood;
 
 import java.util.function.Consumer;
@@ -19,18 +20,9 @@ public class CaneCraftItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, CaneCraft.MODID);
 
-    //registration area
-
-    //drinks
-    public static final RegistryObject<Item> CANE_JUICE = registerItem("cane_juice",
-            p -> BottledDrinkItem.glassBottle(
-                    p.stacksTo(16),
-                    () -> new FoodProperties.Builder()
-                            .nutrition(2)
-                            .saturationMod(0.4f)
-                            .alwaysEat()
-                            .build()
-            )
+    //region Drinks Registration
+    public static final RegistryObject<Item> FLUID_BOTTLE = registerItem("fluid_bottle",
+            FluidBottleItem::new
     );
 
     public static final RegistryObject<Item> MOLASSES = registerItem("molasses",
@@ -44,15 +36,15 @@ public class CaneCraftItems {
                     () -> SoundEvents.HONEY_DRINK
             )
     );
+    //endregion
 
-    //materials
+    //region Materials Registration
     public static final RegistryObject<Item> BAGASSE = registerItem("bagasse");
+    //endregion
 
-    //food
+    //region Food Registration
     public static final RegistryObject<Item> BROWN_SUGAR = registerFoodItem("brown_sugar", CaneCraftFood.BROWN_SUGAR);
-
-    //end region
-
+    //endregion
 
     private static RegistryObject<Item> registerItem(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties()));

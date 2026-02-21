@@ -8,6 +8,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
+import org.kdvcs.canecraft.block.entity.BoilingPotBlock;
 import org.kdvcs.canecraft.block.entity.JuicerBlock;
 
 import java.util.function.Supplier;
@@ -18,13 +19,11 @@ public class CaneCraftBlocks {
             DeferredRegister.create(ForgeRegistries.BLOCKS, CaneCraft.MODID);
 
 
-    //registration area
+    //region Block Registration
     public static final RegistryObject<Block> JUICER = registerBlock("juicer", JuicerBlock::new);
+    public static final RegistryObject<Block> BOILING_POT = registerBlock("boiling_pot", BoilingPotBlock::new);
 
-
-
-
-    //end region
+    //endregion
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block){
         RegistryObject<T> toReturn = BLOCKS.register(name, block);

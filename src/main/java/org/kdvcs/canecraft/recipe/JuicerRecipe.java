@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import org.kdvcs.canecraft.CaneCraft;
-import org.kdvcs.canecraft.util.fluid.FluidJSONUtil;
+import org.kdvcs.canecraft.util.fluid.FluidStackSerializer;
 import org.kdvcs.canecraft.util.recipe.CountedIngredient;
 
 public class JuicerRecipe implements Recipe<SimpleContainer> {
@@ -101,7 +101,11 @@ public class JuicerRecipe implements Recipe<SimpleContainer> {
             CountedIngredient ingredient =
                     CountedIngredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"));
 
-            FluidStack fluid = FluidJSONUtil.readFluid(GsonHelper.getAsJsonObject(json, "fluid"));
+            JsonObject resultObj = json.has("result")
+                    ? GsonHelper.getAsJsonObject(json, "result")
+                    : GsonHelper.getAsJsonObject(json, "fluid");
+
+            FluidStack fluid = FluidStackSerializer.readFluid(resultObj);
 
             int maxProgress = GsonHelper.getAsInt(json, "maxProgress", 78);
 

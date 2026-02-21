@@ -27,6 +27,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import org.kdvcs.canecraft.fluid.CaneCraftFluidTypes;
+import org.kdvcs.canecraft.fluid.CaneCraftFluids;
 import org.kdvcs.canecraft.init.*;
 import org.slf4j.Logger;
 
@@ -46,6 +48,9 @@ public class CaneCraft {
         CaneCraftCreativeModeTabs.register(modEventBus);
         CaneCraftMenuTypes.register(modEventBus);
         CaneCraftRecipes.register(modEventBus);
+
+        CaneCraftFluids.register(modEventBus);
+        CaneCraftFluidTypes.register(modEventBus);
 
         CaneCraftMessages.register();
 

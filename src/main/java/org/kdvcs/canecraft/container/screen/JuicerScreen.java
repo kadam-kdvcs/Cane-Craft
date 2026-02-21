@@ -94,7 +94,7 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
         //METER
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0, 0, 200);
-        guiGraphics.blit(TEXTURE, x + 98, y + 18, 0, 174, 16, 57);
+        guiGraphics.blit(TEXTURE, x + 98, y + 18, 176, 0, 16, 57);
         guiGraphics.pose().popPose();
 
     }

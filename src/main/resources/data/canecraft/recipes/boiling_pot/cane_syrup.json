@@ -1,0 +1,26 @@
+{
+  "type": "canecraft:boiling_pot",
+
+  "from": {
+    "type": "fluid",
+    "fluid": "canecraft:cane_juice_fluid",
+    "amount": 1000
+  },
+
+  "to": {
+    "type": "fluid",
+    "fluid": "canecraft:cane_syrup_fluid",
+    "amount": 1000
+  },
+
+  "heat": {
+    "type": "campfire"
+  },
+
+  "maxProgress": 200,
+
+  "outputItem": {
+    "item": "canecraft:bagasse",
+    "count": 1
+  }
+}

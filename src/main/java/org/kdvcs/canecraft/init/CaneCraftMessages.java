@@ -31,11 +31,13 @@ public class CaneCraftMessages {
 
         INSTANCE = net;
 
+        //region Messages Registration
         net.messageBuilder(JuicerSyncS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(JuicerSyncS2CPacket::new)
                 .encoder(JuicerSyncS2CPacket::toBytes)
                 .consumerMainThread(JuicerSyncS2CPacket::handle)
                 .add();
+        //endregion
     }
 
     public static <MSG> void sendToServer(MSG message) {

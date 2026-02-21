@@ -6,10 +6,11 @@
     "count": 3
   },
 
-  "fluid": {
-    "FluidName": "minecraft:water",
-    "Amount": 250
+  "result": {
+    "type": "fluid",
+    "fluid": "canecraft:cane_juice_fluid",
+    "amount": 150
   },
 
-  "maxProgress": 100
+  "maxProgress": 75
 }

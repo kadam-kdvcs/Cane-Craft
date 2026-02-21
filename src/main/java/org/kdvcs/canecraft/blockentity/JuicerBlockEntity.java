@@ -17,7 +17,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,18 +24,21 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.kdvcs.canecraft.block.entity.JuicerBlock;
 import org.kdvcs.canecraft.container.menu.JuicerMenu;
 import org.kdvcs.canecraft.init.CaneCraftBlockEntities;
 import org.kdvcs.canecraft.init.CaneCraftMessages;
 import org.kdvcs.canecraft.networking.packet.JuicerSyncS2CPacket;
 import org.kdvcs.canecraft.recipe.JuicerRecipe;
 import org.kdvcs.canecraft.util.container.InventoryDrops;
+import org.kdvcs.canecraft.util.fluid.FluidContainerTransfer;
 
 import java.util.Optional;
 
@@ -54,7 +56,7 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
     public float getClientSpin(float partialTick) {
         if (level == null) return spinBase;
 
-        boolean working = getBlockState().getValue(org.kdvcs.canecraft.block.entity.JuicerBlock.WORKING);
+        boolean working = getBlockState().getValue(JuicerBlock.WORKING);
         if (!working) return spinBase;
 
         float t = (float) (level.getGameTime() + partialTick);
@@ -73,8 +75,7 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
             if (slot == INPUT_SLOT) return true;
 
             if (slot == CONTAINER_SLOT) {
-                return stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent()
-                        || stack.is(Items.BUCKET);
+                return FluidUtil.getFluidHandler(stack).isPresent();
             }
 
             if (slot == OUTPUT_CONTAINER_SLOT) return false;
@@ -107,6 +108,10 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
             return true;
         }
     };
+
+    public int getTankCapacity() {
+        return TANK.getCapacity();
+    }
 
     private int progress = 0;
     private int maxProgress = 78;
@@ -232,7 +237,13 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
             hasLastInputHash = false;
             if (progress != 0) progress = 0;
 
-            tankToContainer(CONTAINER_SLOT, OUTPUT_CONTAINER_SLOT, 1000);
+            FluidContainerTransfer.tankToContainerMove(
+                    itemHandler,
+                    CONTAINER_SLOT,
+                    OUTPUT_CONTAINER_SLOT,
+                    TANK,
+                    1000
+            );
             setChanged(level, pos, state);
         } else {
             JuicerRecipe recipe = recipeOpt.get();
@@ -258,7 +269,14 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
                 }
             }
 
-            tankToContainer(CONTAINER_SLOT, OUTPUT_CONTAINER_SLOT, 1000);
+            FluidContainerTransfer.tankToContainerMove(
+                    itemHandler,
+                    CONTAINER_SLOT,
+                    OUTPUT_CONTAINER_SLOT,
+                    TANK,
+                    1000
+            );
+
             setChanged(level, pos, state);
         }
 
@@ -305,45 +323,6 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
     private void craft(JuicerRecipe recipe) {
         itemHandler.extractItem(INPUT_SLOT, recipe.ingredient.count, false);
         TANK.fill(recipe.getFluid(), IFluidHandler.FluidAction.EXECUTE);
-    }
-
-    private void tankToContainer(int containerSlot, int outputSlot, int perOp) {
-        ItemStack inContainer = itemHandler.getStackInSlot(containerSlot);
-        if (inContainer.isEmpty()) return;
-
-        ItemStack outSlotStack = itemHandler.getStackInSlot(outputSlot);
-        if (!outSlotStack.isEmpty()) {
-            return;
-        }
-
-        inContainer.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(handler -> {
-            FluidStack available = TANK.getFluid();
-            if (available.isEmpty()) return;
-
-            FluidStack toFill = new FluidStack(available, Math.min(perOp, available.getAmount()));
-            int accepted = handler.fill(toFill, IFluidHandler.FluidAction.SIMULATE);
-            if (accepted <= 0) return;
-
-            FluidStack drained = TANK.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
-            if (drained.isEmpty()) return;
-
-            int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-            if (filled <= 0) {
-                TANK.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-                return;
-            }
-
-            ItemStack resultContainer = handler.getContainer();
-
-            ItemStack remainderSim = itemHandler.insertItem(outputSlot, resultContainer.copy(), true);
-            if (!remainderSim.isEmpty()) {
-                TANK.fill(new FluidStack(drained.getFluid(), filled), IFluidHandler.FluidAction.EXECUTE);
-                return;
-            }
-
-            itemHandler.insertItem(outputSlot, resultContainer.copy(), false);
-            itemHandler.setStackInSlot(containerSlot, ItemStack.EMPTY);
-        });
     }
 
     public ItemStackHandler getItemHandler() {
@@ -397,13 +376,22 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
 
         RandomSource r = level.getRandom();
 
-        double x = worldPosition.getX() + 0.5;
-        double y = worldPosition.getY() + (15.0 / 16.0);
-        double z = worldPosition.getZ() + 0.5;
+        double inset = 0.08;
+        double xMin = worldPosition.getX() + (4.0 / 16.0) + inset;
+        double xMax = worldPosition.getX() + (12.0 / 16.0) - inset;
+        double zMin = worldPosition.getZ() + (4.0 / 16.0) + inset;
+        double zMax = worldPosition.getZ() + (12.0 / 16.0) - inset;
 
-        double vx = (r.nextDouble() - 0.5) * 0.10;
-        double vy = r.nextDouble() * 0.06;
-        double vz = (r.nextDouble() - 0.5) * 0.10;
+        double yMin = worldPosition.getY() + (12.0 / 16.0);
+        double yMax = worldPosition.getY() + (18.0 / 16.0);
+
+        double x = r.nextDouble() * (xMax - xMin) + xMin;
+        double y = r.nextDouble() * (yMax - yMin) + yMin;
+        double z = r.nextDouble() * (zMax - zMin) + zMin;
+
+        double vx = (r.nextDouble() - 0.5) * 0.03;
+        double vy = r.nextDouble() * 0.025;
+        double vz = (r.nextDouble() - 0.5) * 0.03;
 
         level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack), x, y, z, vx, vy, vz);
     }

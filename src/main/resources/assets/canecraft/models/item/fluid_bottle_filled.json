@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "canecraft:item/fluid_bottle_shell",
+    "layer1": "canecraft:item/fluid_bottle_contents_mask"
+  }
+}

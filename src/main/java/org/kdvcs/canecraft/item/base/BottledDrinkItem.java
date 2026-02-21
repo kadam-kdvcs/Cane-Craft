@@ -29,26 +29,6 @@ public class BottledDrinkItem extends Item {
         this.drinkingSound = drinkingSound;
     }
 
-    public BottledDrinkItem(Properties properties,
-                            int nutrition,
-                            float saturation,
-                            boolean alwaysEat,
-                            Supplier<Item> emptyBottle,
-                            int useDuration,
-                            Supplier<SoundEvent> drinkingSound) {
-        this(properties,
-                () -> {
-                    FoodProperties.Builder b = new FoodProperties.Builder()
-                            .nutrition(nutrition)
-                            .saturationMod(saturation);
-                    if (alwaysEat) b.alwaysEat();
-                    return b.build();
-                },
-                emptyBottle,
-                useDuration,
-                drinkingSound);
-    }
-
     public static BottledDrinkItem glassBottle(Properties properties, Supplier<FoodProperties> food) {
         return new BottledDrinkItem(properties, food, () -> Items.GLASS_BOTTLE, 32, () -> SoundEvents.GENERIC_DRINK);
     }
@@ -79,7 +59,7 @@ public class BottledDrinkItem extends Item {
 
     @Override
     public SoundEvent getEatingSound() {
-        return drinkingSound.get();
+        return SoundEvents.EMPTY;
     }
 
     @Override

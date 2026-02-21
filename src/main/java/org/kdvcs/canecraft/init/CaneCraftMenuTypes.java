@@ -15,8 +15,10 @@ public class CaneCraftMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(ForgeRegistries.MENU_TYPES, CaneCraft.MODID);
 
+    //region MenuTypes Registration
     public static final RegistryObject<MenuType<JuicerMenu>> JUICER_MENU =
             registerMenuType("juicer_menu", JuicerMenu::new);
+    //endregion
 
     private static <T extends AbstractContainerMenu>RegistryObject<MenuType<T>> registerMenuType(String name, IContainerFactory<T> factory) {
         return MENUS.register(name, () -> IForgeMenuType.create(factory));

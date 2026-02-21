@@ -21,7 +21,6 @@ public class JuicerMenu extends AbstractContainerMenu {
     private final Level level;
     private final ContainerData data;
 
-    // ===== TE slots (must match BE) =====
     private static final int INPUT_SLOT = 0;
     private static final int CONTAINER_SLOT = 1;
     private static final int OUTPUT_CONTAINER_SLOT = 2;
@@ -41,11 +40,8 @@ public class JuicerMenu extends AbstractContainerMenu {
         this.level = inv.player.level();
         this.data = data;
         this.fluidStack = blockEntity.getFluidStack();
-
-        // machine slots
         this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(this::addMachineSlots);
 
-        // player inventory
         addPlayerInventory(inv, 8, 92);
         addPlayerHotbar(inv, 8, 150);
 
@@ -53,18 +49,14 @@ public class JuicerMenu extends AbstractContainerMenu {
     }
 
     private void addMachineSlots(IItemHandler handler) {
-        // input
-        this.addSlot(new SlotItemHandler(handler, INPUT_SLOT, 26, 39));
 
-        // container in
+        this.addSlot(new SlotItemHandler(handler, INPUT_SLOT, 26, 39));
         this.addSlot(new SlotItemHandler(handler, CONTAINER_SLOT, 134, 19) {
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
-
-        // container out (returned filled container)
         this.addSlot(new SlotItemHandler(handler, OUTPUT_CONTAINER_SLOT, 134, 58) {
             @Override
             public int getMaxStackSize() {
@@ -78,7 +70,6 @@ public class JuicerMenu extends AbstractContainerMenu {
         });
     }
 
-    // ===== progress helpers =====
     public boolean isCrafting() {
         return data.get(0) > 0;
     }
@@ -90,7 +81,6 @@ public class JuicerMenu extends AbstractContainerMenu {
         return (maxProgress > 0 && progress > 0) ? progress * arrowPixels / maxProgress : 0;
     }
 
-    // ===== vanilla slots =====
     private void addPlayerInventory(Inventory inv, int leftCol, int topRow) {
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
@@ -114,7 +104,7 @@ public class JuicerMenu extends AbstractContainerMenu {
         ItemStack copy = stack.copy();
 
         final int TE_START = 0;
-        final int TE_END = TE_START + TE_SLOT_COUNT; // now 3
+        final int TE_END = TE_START + TE_SLOT_COUNT;
         final int PLAYER_START = TE_END;
         final int PLAYER_END = PLAYER_START + 36;
 
