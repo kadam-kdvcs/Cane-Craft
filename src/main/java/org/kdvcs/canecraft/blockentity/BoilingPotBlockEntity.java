@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.kdvcs.canecraft.init.CaneCraftBlockEntities;
 import org.kdvcs.canecraft.recipe.BoilingPotRecipe;
+import org.kdvcs.canecraft.util.container.InventoryDrops;
 
 public class BoilingPotBlockEntity extends BlockEntity {
 
@@ -196,6 +197,10 @@ public class BoilingPotBlockEntity extends BlockEntity {
             return FluidStack.EMPTY;
         }
     };
+
+    public void drops() {
+        InventoryDrops.dropAll(this.level, this.worldPosition, this.items);
+    }
 
     public int getTankCapacity() {
         return TANK_CAPACITY;

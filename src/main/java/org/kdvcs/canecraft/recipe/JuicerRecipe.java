@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import org.kdvcs.canecraft.CaneCraft;
-import org.kdvcs.canecraft.util.fluid.FluidStackSerializer;
+import org.kdvcs.canecraft.util.recipe.FluidStackSerializer;
 import org.kdvcs.canecraft.util.recipe.CountedIngredient;
 
 public class JuicerRecipe implements Recipe<SimpleContainer> {

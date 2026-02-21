@@ -27,6 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 import org.kdvcs.canecraft.blockentity.BoilingPotBlockEntity;
+import org.kdvcs.canecraft.blockentity.JuicerBlockEntity;
 import org.kdvcs.canecraft.init.CaneCraftBlockEntities;
 
 public class BoilingPotBlock extends HorizontalDirectionalBlock implements EntityBlock {
@@ -89,6 +90,17 @@ public class BoilingPotBlock extends HorizontalDirectionalBlock implements Entit
 
         boolean took = pot.onUse(player, hand);
         return took ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    @Override
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
+        if (pState.getBlock() != pNewState.getBlock()) {
+            BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
+            if (blockEntity instanceof BoilingPotBlockEntity) {
+                ((BoilingPotBlockEntity) blockEntity).drops();
+            }
+        }
+        super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
     }
 
     @Override

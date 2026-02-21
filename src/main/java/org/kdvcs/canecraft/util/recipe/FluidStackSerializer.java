@@ -1,4 +1,4 @@
-package org.kdvcs.canecraft.util.fluid;
+package org.kdvcs.canecraft.util.recipe;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
