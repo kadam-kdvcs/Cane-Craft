@@ -6,6 +6,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -115,6 +116,21 @@ public class CanePeelingTableBlockEntity extends BlockEntity {
         topItem = (hasTop && tag.contains(TAG_TOP))
                 ? ItemStack.of(tag.getCompound(TAG_TOP))
                 : ItemStack.EMPTY;
+    }
+
+    public void dropTopItem() {
+        if (level == null || level.isClientSide()) return;
+        if (topItem.isEmpty()) return;
+
+        Containers.dropItemStack(level,
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 0.8,
+                worldPosition.getZ() + 0.5,
+                topItem.copy()
+        );
+
+        topItem = ItemStack.EMPTY;
+        setChanged();
     }
 
     @Override

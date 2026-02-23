@@ -1,6 +1,7 @@
 package org.kdvcs.canecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -8,9 +9,11 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import org.kdvcs.canecraft.block.entity.CanePeelingTableBlock;
 import org.kdvcs.canecraft.blockentity.CanePeelingTableBlockEntity;
 import org.kdvcs.canecraft.init.CaneCraftBlocks;
 import org.kdvcs.canecraft.init.CaneCraftItems;
@@ -32,12 +35,33 @@ public class CanePeelingTableBlockEntityRenderer implements BlockEntityRenderer<
             light = LevelRenderer.getLightColor(be.getLevel(), lp);
         }
 
+        final float cx = 8f / 16f;
+        final float cz = 8f / 16f;
+        final float yTopPlate = 7f / 16f; // top_plate: y=6..7
+        final float eps = 0.0015f;
+
+        final float s = 0.43f;
+
+        Direction facing = Direction.NORTH;
+        if (be.getLevel() != null) {
+            BlockState state = be.getBlockState();
+            if (state.hasProperty(CanePeelingTableBlock.FACING)) {
+                facing = state.getValue(CanePeelingTableBlock.FACING);
+            }
+        }
+
+        float rotY = switch (facing) {
+            case EAST -> 90f;
+            case SOUTH -> 180f;
+            case WEST -> 270f;
+            default -> 0f;
+        };
+
         poseStack.pushPose();
 
-        poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.translate(0.0, 1.0 + 0.001f, 0.0);
+        poseStack.translate(cx, yTopPlate + eps, cz);
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
 
-        float s = 0.75f;
         poseStack.scale(s, s, s);
         poseStack.translate(-0.5f, 0.0f, -0.5f);
 

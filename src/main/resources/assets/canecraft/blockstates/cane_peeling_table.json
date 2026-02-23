@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "canecraft:block/cane_peeling_table" },
+    "facing=east":  { "model": "canecraft:block/cane_peeling_table", "y": 90 },
+    "facing=south": { "model": "canecraft:block/cane_peeling_table", "y": 180 },
+    "facing=west":  { "model": "canecraft:block/cane_peeling_table", "y": 270 }
+  }
+}

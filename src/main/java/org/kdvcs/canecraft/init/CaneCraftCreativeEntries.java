@@ -18,6 +18,7 @@ public final class CaneCraftCreativeEntries {
         output.accept(CaneCraftItems.PEELED_SUGAR_CANE.get());
         output.accept(CaneCraftItems.BAGASSE.get());
         output.accept(CaneCraftItems.BROWN_SUGAR.get());
+        output.accept(CaneCraftBlocks.CANE_PEELING_TABLE.get());
         output.accept(CaneCraftBlocks.JUICER.get());
         output.accept(CaneCraftBlocks.BOILING_POT.get());
 

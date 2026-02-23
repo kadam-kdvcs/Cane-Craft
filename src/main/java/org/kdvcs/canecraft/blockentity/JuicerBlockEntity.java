@@ -377,13 +377,13 @@ public class JuicerBlockEntity extends BlockEntity implements MenuProvider {
         RandomSource r = level.getRandom();
 
         double inset = 0.08;
-        double xMin = worldPosition.getX() + (4.0 / 16.0) + inset;
-        double xMax = worldPosition.getX() + (12.0 / 16.0) - inset;
-        double zMin = worldPosition.getZ() + (4.0 / 16.0) + inset;
-        double zMax = worldPosition.getZ() + (12.0 / 16.0) - inset;
+        double xMin = worldPosition.getX() + (3.475 / 16.0) + inset;
+        double xMax = worldPosition.getX() + (12.575 / 16.0) - inset;
+        double zMin = worldPosition.getZ() + (3.45  / 16.0) + inset;
+        double zMax = worldPosition.getZ() + (12.55 / 16.0) - inset;
 
-        double yMin = worldPosition.getY() + (12.0 / 16.0);
-        double yMax = worldPosition.getY() + (18.0 / 16.0);
+        double yMin = worldPosition.getY() + (8.4  / 16.0);
+        double yMax = worldPosition.getY() + (18.9 / 16.0);
 
         double x = r.nextDouble() * (xMax - xMin) + xMin;
         double y = r.nextDouble() * (yMax - yMin) + yMin;

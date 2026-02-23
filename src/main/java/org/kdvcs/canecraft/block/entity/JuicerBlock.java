@@ -49,15 +49,39 @@ public class JuicerBlock extends HorizontalDirectionalBlock implements EntityBlo
         );
     }
 
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(3, 0, 3, 13, 8, 13),
-            Block.box(7, 8, 7, 9, 20, 9),
-            Block.box(4, 20, 4, 12, 22, 12)
+    private static final VoxelShape SHAPE_COMMON = Shapes.or(
+            Block.box(3.475, 0.0,  3.45,  12.575, 8.4,  12.55),
+            Block.box(3.475, 8.4,  3.45,  12.575, 20.3, 12.55)
     );
+
+    private static final VoxelShape HANDLE_NORTH = Block.box(0.675, 10.2, 7.3,   3.475, 17.2, 8.7);
+    private static final VoxelShape HANDLE_SOUTH = Block.box(12.525, 10.2, 7.3,  15.325, 17.2, 8.7);
+    private static final VoxelShape HANDLE_EAST  = Block.box(7.3,  10.2, 0.675,  8.7,   17.2, 3.475);
+    private static final VoxelShape HANDLE_WEST  = Block.box(7.3,  10.2, 12.525, 8.7,   17.2, 15.325);
+
+    private static VoxelShape shapeFor(BlockState state) {
+        return switch (state.getValue(FACING)) {
+            case NORTH -> Shapes.or(SHAPE_COMMON, HANDLE_SOUTH);
+            case SOUTH -> Shapes.or(SHAPE_COMMON, HANDLE_NORTH);
+            case EAST  -> Shapes.or(SHAPE_COMMON, HANDLE_WEST);
+            case WEST  -> Shapes.or(SHAPE_COMMON, HANDLE_EAST);
+            default -> Shapes.or(SHAPE_COMMON, HANDLE_NORTH);
+        };
+    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return shapeFor(state);
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shapeFor(state);
+    }
+
+    @Override
+    public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return shapeFor(state);
     }
 
     @Override

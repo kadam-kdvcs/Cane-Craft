@@ -36,20 +36,26 @@ public class JuicerBlockEntityRenderer implements BlockEntityRenderer<JuicerBloc
         ItemStack stack = be.getItemHandler().getStackInSlot(0);
         if (stack.isEmpty()) return;
 
+        final double cx = 8.025 / 16.0;
+        final double cy = 13.65 / 16.0;
+        final double cz = 8.0   / 16.0;
+
         poseStack.pushPose();
-        poseStack.translate(0.5, 15.0 / 16.0, 0.5);
+
+        poseStack.translate(0.5, 0.0, 0.5);
 
         Direction facing = be.getBlockState().getValue(JuicerBlock.FACING);
         float yRot = switch (facing) {
             case NORTH -> 180f;
-            case WEST -> 90f;
-            case EAST -> -90f;
-            default -> 0f;
+            case WEST  -> 90f;
+            case EAST  -> -90f;
+            default    -> 0f; // SOUTH
         };
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
 
-        boolean working = be.getBlockState().getValue(JuicerBlock.WORKING);
-        if (working) {
+        poseStack.translate((cx - 0.5), cy, (cz - 0.5));
+
+        if (be.getBlockState().getValue(JuicerBlock.WORKING)) {
             poseStack.mulPose(Axis.YP.rotationDegrees(be.getClientSpin(partialTick)));
         }
 
@@ -83,16 +89,22 @@ public class JuicerBlockEntityRenderer implements BlockEntityRenderer<JuicerBloc
 
         float inset = 0.01f;
         float airGap = 0.02f;
-        float x1 = (4f / 16f) + inset;
-        float z1 = (4f / 16f) + inset;
-        float x2 = (12f / 16f) - inset;
-        float z2 = (12f / 16f) - inset;
 
-        float yBottom = (10f / 16f) + inset;
-        float yTopMax = (20f / 16f) - airGap;
+        float x1 = (3.475f / 16f) + inset;
+        float z1 = (3.45f  / 16f) + inset;
+        float x2 = (12.575f / 16f) - inset;
+        float z2 = (12.55f  / 16f) - inset;
+
+        float yBottom = (8.4f  / 16f) + inset;
+        float yTopMax = (18.9f / 16f) - airGap;
 
         float y2 = yBottom + (yTopMax - yBottom) * fill;
         float y1 = yBottom;
+
+        float itemY = 13.65f / 16f;
+        float margin = 0.03f;
+        y2 = Math.min(y2, itemY - margin);
+        if (y2 <= y1 + 0.001f) return;
 
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);

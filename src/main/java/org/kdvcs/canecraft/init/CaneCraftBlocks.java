@@ -3,15 +3,15 @@ package org.kdvcs.canecraft.init;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
-import org.kdvcs.canecraft.block.display.CanePilePeeledBlock;
 import org.kdvcs.canecraft.block.entity.BoilingPotBlock;
 import org.kdvcs.canecraft.block.entity.CanePeelingTableBlock;
-import org.kdvcs.canecraft.block.display.CanePileRawBlock;
 import org.kdvcs.canecraft.block.entity.JuicerBlock;
 
 import java.util.function.Supplier;
@@ -21,11 +21,17 @@ public class CaneCraftBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, CaneCraft.MODID);
 
-    //region Virtual Block
+    //region Virtual Block (Only for BERs, don't register BlockItems)
     public static final RegistryObject<Block> CANE_PILE_RAW =
-            BLOCKS.register("cane_pile_raw", CanePileRawBlock::new);
+            BLOCKS.register("cane_pile_raw", () -> new Block(BlockBehaviour.Properties.copy(Blocks.SANDSTONE)
+                    .strength(0.2f)
+                    .noLootTable()
+                    .noOcclusion()));
     public static final RegistryObject<Block> CANE_PILE_PEELED =
-            BLOCKS.register("cane_pile_peeled", CanePilePeeledBlock::new);
+            BLOCKS.register("cane_pile_peeled", () -> new Block(BlockBehaviour.Properties.copy(Blocks.SANDSTONE)
+                    .strength(0.2f)
+                    .noLootTable()
+                    .noOcclusion()));
     //endregion
 
     //region Block Registration
