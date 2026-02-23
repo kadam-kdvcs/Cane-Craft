@@ -17,7 +17,7 @@
     "type": "campfire"
   },
 
-  "maxProgress": 200,
+  "maxProgress": 900,
 
   "outputItem": {
     "item": "canecraft:bagasse",

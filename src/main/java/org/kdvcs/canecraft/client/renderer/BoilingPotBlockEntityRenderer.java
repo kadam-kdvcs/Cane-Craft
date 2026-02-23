@@ -129,32 +129,38 @@ public class BoilingPotBlockEntityRenderer implements BlockEntityRenderer<Boilin
         putQuad(vc, pose,
                 x1, y1, z1,  x2, y1, z1,  x2, y2, z1,  x1, y2, z1,
                 u0, v1, u1, v1, u1, v0, u0, v0,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                0, 0, -1);
 
         putQuad(vc, pose,
                 x2, y1, z2,  x1, y1, z2,  x1, y2, z2,  x2, y2, z2,
                 u0, v1, u1, v1, u1, v0, u0, v0,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                0, 0, 1);
 
         putQuad(vc, pose,
                 x1, y1, z2,  x1, y1, z1,  x1, y2, z1,  x1, y2, z2,
                 u0, v1, u1, v1, u1, v0, u0, v0,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                -1, 0, 0);
 
         putQuad(vc, pose,
                 x2, y1, z1,  x2, y1, z2,  x2, y2, z2,  x2, y2, z1,
                 u0, v1, u1, v1, u1, v0, u0, v0,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                1, 0, 0);
 
         putQuad(vc, pose,
                 x1, y2, z1,  x2, y2, z1,  x2, y2, z2,  x1, y2, z2,
                 u0, v0, u1, v0, u1, v1, u0, v1,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                0, 1, 0);
 
         putQuad(vc, pose,
-                x1, y2, z2,  x2, y2, z2,  x2, y2, z1,  x1, y2, z1,
+                x1, y1, z2,  x2, y1, z2,  x2, y1, z1,  x1, y1, z1,
                 u0, v0, u1, v0, u1, v1, u0, v1,
-                r,g,b,a, light);
+                r,g,b,a, light,
+                0, -1, 0);
     }
 
     private static void putQuad(VertexConsumer vc, org.joml.Matrix4f pose,
@@ -163,10 +169,12 @@ public class BoilingPotBlockEntityRenderer implements BlockEntityRenderer<Boilin
                                 float x2, float y2, float z2,
                                 float x3, float y3, float z3,
                                 float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3,
-                                float r, float g, float b, float a, int light) {
-        vc.vertex(pose, x0, y0, z0).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0,1,0).endVertex();
-        vc.vertex(pose, x1, y1, z1).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0,1,0).endVertex();
-        vc.vertex(pose, x2, y2, z2).color(r, g, b, a).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0,1,0).endVertex();
-        vc.vertex(pose, x3, y3, z3).color(r, g, b, a).uv(u3, v3).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0,1,0).endVertex();
+                                float r, float g, float b, float a, int light,
+                                float nx, float ny, float nz) {
+
+        vc.vertex(pose, x0, y0, z0).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+        vc.vertex(pose, x1, y1, z1).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+        vc.vertex(pose, x2, y2, z2).color(r, g, b, a).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+        vc.vertex(pose, x3, y3, z3).color(r, g, b, a).uv(u3, v3).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
     }
 }

@@ -8,7 +8,10 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
+import org.kdvcs.canecraft.block.display.CanePilePeeledBlock;
 import org.kdvcs.canecraft.block.entity.BoilingPotBlock;
+import org.kdvcs.canecraft.block.entity.CanePeelingTableBlock;
+import org.kdvcs.canecraft.block.display.CanePileRawBlock;
 import org.kdvcs.canecraft.block.entity.JuicerBlock;
 
 import java.util.function.Supplier;
@@ -18,10 +21,17 @@ public class CaneCraftBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, CaneCraft.MODID);
 
+    //region Virtual Block
+    public static final RegistryObject<Block> CANE_PILE_RAW =
+            BLOCKS.register("cane_pile_raw", CanePileRawBlock::new);
+    public static final RegistryObject<Block> CANE_PILE_PEELED =
+            BLOCKS.register("cane_pile_peeled", CanePilePeeledBlock::new);
+    //endregion
 
     //region Block Registration
     public static final RegistryObject<Block> JUICER = registerBlock("juicer", JuicerBlock::new);
     public static final RegistryObject<Block> BOILING_POT = registerBlock("boiling_pot", BoilingPotBlock::new);
+    public static final RegistryObject<Block> CANE_PEELING_TABLE = registerBlock("cane_peeling_table", CanePeelingTableBlock::new);
 
     //endregion
 

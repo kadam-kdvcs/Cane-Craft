@@ -40,6 +40,7 @@ public class CaneCraftItemColors {
     private static ResourceLocation stillTextureOf(FluidStack fs) {
         if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_JUICE.get())) return CaneCraftFluidTypes.CANE_JUICE_STILL_RL;
         if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_SYRUP.get())) return CaneCraftFluidTypes.CANE_SYRUP_STILL_RL;
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_MOLASSES.get())) return CaneCraftFluidTypes.MOLASSES_STILL_RL;
         return null;
     }
 }

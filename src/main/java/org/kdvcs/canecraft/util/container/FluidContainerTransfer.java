@@ -1,4 +1,4 @@
-package org.kdvcs.canecraft.util.fluid;
+package org.kdvcs.canecraft.util.container;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;

@@ -45,9 +45,9 @@ public class CCItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         //commonItem
-        this.commonItem(CaneCraftItems.MOLASSES);
         this.commonItem(CaneCraftItems.BAGASSE);
         this.commonItem(CaneCraftItems.BROWN_SUGAR);
+        this.commonItem(CaneCraftItems.PEELED_SUGAR_CANE);
 
 
 

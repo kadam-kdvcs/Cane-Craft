@@ -26,6 +26,7 @@ public class CCBlockLootTables extends BlockLootSubProvider {
         //dropSelf
         this.dropSelf(CaneCraftBlocks.JUICER.get());
         this.dropSelf(CaneCraftBlocks.BOILING_POT.get());
+        this.dropSelf(CaneCraftBlocks.CANE_PEELING_TABLE.get());
 
     }
 

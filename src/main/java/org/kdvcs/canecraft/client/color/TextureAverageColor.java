@@ -8,12 +8,44 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class TextureAverageColor {
 
     private TextureAverageColor() {}
 
+    private static final Map<ResourceLocation, Integer> CACHE = new ConcurrentHashMap<>();
+
+    private static final int ALPHA_MIN = 8;
+    private static final int STEP = 1;
+
+    private static final boolean CROP_CENTER = true;
+    private static final double CROP_RATIO = 0.5;
+
+    private static final boolean SUPPRESS_SPECULAR = true;
+    private static final int SPECULAR_LUM_CUTOFF = 248; // 245-252
+
+    private static final int FALLBACK = 0xFFFFFFFF;
+
+    public static int computeAverageColor(ResourceLocation textureRl) {
+        return computeAverageColor(Minecraft.getInstance().getResourceManager(), textureRl);
+    }
+
     public static int computeAverageColor(ResourceManager rm, ResourceLocation textureRl) {
+        Integer cached = CACHE.get(textureRl);
+        if (cached != null) return cached;
+
+        int color = computeAverageColorInternal(rm, textureRl);
+        CACHE.put(textureRl, color);
+        return color;
+    }
+
+    public static void clearCache() {
+        CACHE.clear();
+    }
+
+    private static int computeAverageColorInternal(ResourceManager rm, ResourceLocation textureRl) {
         ResourceLocation file = new ResourceLocation(
                 textureRl.getNamespace(),
                 "textures/" + textureRl.getPath() + ".png"
@@ -21,75 +53,111 @@ public final class TextureAverageColor {
 
         try {
             Resource res = rm.getResource(file).orElse(null);
-            if (res == null) return 0xFFFFFFFF;
+            if (res == null) return FALLBACK;
 
             try (InputStream in = res.open()) {
                 BufferedImage img = ImageIO.read(in);
-                if (img == null) return 0xFFFFFFFF;
-
-                long r = 0, g = 0, b = 0, n = 0;
+                if (img == null) return FALLBACK;
 
                 int w = img.getWidth();
                 int h = img.getHeight();
+                if (w <= 0 || h <= 0) return FALLBACK;
 
-                int step = 2;
+                int x0 = 0, y0 = 0, x1 = w, y1 = h;
+                if (CROP_CENTER) {
+                    int cw = (int) Math.max(1, Math.round(w * CROP_RATIO));
+                    int ch = (int) Math.max(1, Math.round(h * CROP_RATIO));
+                    x0 = (w - cw) / 2;
+                    y0 = (h - ch) / 2;
+                    x1 = x0 + cw;
+                    y1 = y0 + ch;
+                }
 
-                for (int y = 0; y < h; y += step) {
-                    for (int x = 0; x < w; x += step) {
+                double lr = 0.0, lg = 0.0, lb = 0.0;
+                double wsum = 0.0;
+
+                for (int y = y0; y < y1; y += STEP) {
+                    for (int x = x0; x < x1; x += STEP) {
                         int argb = img.getRGB(x, y);
                         int a = (argb >>> 24) & 0xFF;
-                        if (a < 32) continue;
+                        if (a < ALPHA_MIN) continue;
 
                         int rr = (argb >>> 16) & 0xFF;
                         int gg = (argb >>> 8) & 0xFF;
                         int bb = argb & 0xFF;
 
-                        int lum = (rr * 54 + gg * 183 + bb * 19) >> 8;
+                        if (SUPPRESS_SPECULAR) {
+                            int lum = (rr * 54 + gg * 183 + bb * 19) >> 8;
+                            if (lum >= SPECULAR_LUM_CUTOFF) continue;
+                        }
 
-                        if (lum < 25) continue;
-                        if (lum > 235) continue;
+                        double wa = a / 255.0;
 
-                        r += rr;
-                        g += gg;
-                        b += bb;
-                        n++;
+                        // sRGB -> linear
+                        double rLin = srgbToLinear(rr / 255.0);
+                        double gLin = srgbToLinear(gg / 255.0);
+                        double bLin = srgbToLinear(bb / 255.0);
+
+                        lr += rLin * wa;
+                        lg += gLin * wa;
+                        lb += bLin * wa;
+                        wsum += wa;
                     }
                 }
 
-                if (n <= 0) {
-                    r = g = b = n = 0;
-                    for (int y = 0; y < h; y += step) {
-                        for (int x = 0; x < w; x += step) {
+                if (wsum <= 1e-9) {
+                    lr = lg = lb = 0.0;
+                    wsum = 0.0;
+
+                    for (int y = 0; y < h; y += STEP) {
+                        for (int x = 0; x < w; x += STEP) {
                             int argb = img.getRGB(x, y);
                             int a = (argb >>> 24) & 0xFF;
-                            if (a < 32) continue;
+                            if (a < ALPHA_MIN) continue;
 
                             int rr = (argb >>> 16) & 0xFF;
                             int gg = (argb >>> 8) & 0xFF;
                             int bb = argb & 0xFF;
 
-                            r += rr;
-                            g += gg;
-                            b += bb;
-                            n++;
+                            double wa = a / 255.0;
+
+                            lr += srgbToLinear(rr / 255.0) * wa;
+                            lg += srgbToLinear(gg / 255.0) * wa;
+                            lb += srgbToLinear(bb / 255.0) * wa;
+                            wsum += wa;
                         }
                     }
                 }
 
-                if (n <= 0) return 0xFFFFFFFF;
+                if (wsum <= 1e-9) return FALLBACK;
 
-                int rr = (int) (r / n);
-                int gg = (int) (g / n);
-                int bb = (int) (b / n);
+                double rLinAvg = lr / wsum;
+                double gLinAvg = lg / wsum;
+                double bLinAvg = lb / wsum;
 
-                return (0xFF << 24) | (rr << 16) | (gg << 8) | bb;
+                int rOut = clamp255((int) Math.round(linearToSrgb(rLinAvg) * 255.0));
+                int gOut = clamp255((int) Math.round(linearToSrgb(gLinAvg) * 255.0));
+                int bOut = clamp255((int) Math.round(linearToSrgb(bLinAvg) * 255.0));
+
+                return (0xFF << 24) | (rOut << 16) | (gOut << 8) | bOut;
             }
         } catch (Exception e) {
-            return 0xFFFFFFFF;
+            return FALLBACK;
         }
     }
 
-    public static int computeAverageColor(ResourceLocation textureRl) {
-        return computeAverageColor(Minecraft.getInstance().getResourceManager(), textureRl);
+    private static double srgbToLinear(double c) {
+        if (c <= 0.04045) return c / 12.92;
+        return Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    private static double linearToSrgb(double c) {
+        c = Math.max(0.0, Math.min(1.0, c));
+        if (c <= 0.0031308) return c * 12.92;
+        return 1.055 * Math.pow(c, 1.0 / 2.4) - 0.055;
+    }
+
+    private static int clamp255(int v) {
+        return v < 0 ? 0 : Math.min(v, 255);
     }
 }

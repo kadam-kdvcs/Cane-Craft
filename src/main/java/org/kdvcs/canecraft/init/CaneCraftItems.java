@@ -1,6 +1,5 @@
 package org.kdvcs.canecraft.init;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -8,7 +7,6 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
-import org.kdvcs.canecraft.item.base.BottledDrinkItem;
 import org.kdvcs.canecraft.item.base.FluidBottleItem;
 import org.kdvcs.canecraft.item.food.CaneCraftFood;
 
@@ -24,22 +22,11 @@ public class CaneCraftItems {
     public static final RegistryObject<Item> FLUID_BOTTLE = registerItem("fluid_bottle",
             FluidBottleItem::new
     );
-
-    public static final RegistryObject<Item> MOLASSES = registerItem("molasses",
-            p -> BottledDrinkItem.glassBottle(
-                    p.stacksTo(16),
-                    () -> new FoodProperties.Builder()
-                            .nutrition(3)
-                            .saturationMod(0.7f)
-                            .alwaysEat()
-                            .build(),
-                    () -> SoundEvents.HONEY_DRINK
-            )
-    );
     //endregion
 
     //region Materials Registration
     public static final RegistryObject<Item> BAGASSE = registerItem("bagasse");
+    public static final RegistryObject<Item> PEELED_SUGAR_CANE = registerItem("peeled_sugar_cane");
     //endregion
 
     //region Food Registration

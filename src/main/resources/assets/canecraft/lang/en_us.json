@@ -1,16 +1,15 @@
 {
   "tab.cane_craft": "Cane Craft",
-  "item.canecraft.cane_juice_bottle": "Cane Juice Bottle",
-  "item.canecraft.cane_syrup_bottle": "Cane Syrup Bottle",
-  "item.canecraft.molasses": "Molasses",
   "item.canecraft.bagasse": "Bagasse",
   "item.canecraft.brown_sugar": "Brown Sugar",
   "block.canecraft.juicer": "Juicer",
   "item.canecraft.fluid_bottle": "Processing Bottle",
   "block.canecraft.boiling_pot": "Boiling Pot",
+  "item.canecraft.peeled_sugar_cane": "Peeled Sugar Cane",
 
   "fluid_type.canecraft.cane_juice_fluid": "Cane Juice",
   "fluid_type.canecraft.cane_syrup_fluid": "Cane Syrup",
+  "fluid_type.canecraft.molasses_fluid": "Molasses",
   "canecraft.tooltip.liquid.amount": "%s mB",
   "canecraft.tooltip.liquid.amount.with.capacity": "%s / %s mB",
   "tooltip.canecraft.fluid_bottle.empty": "Empty",

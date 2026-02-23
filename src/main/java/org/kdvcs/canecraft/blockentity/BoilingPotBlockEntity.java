@@ -32,8 +32,28 @@ import org.kdvcs.canecraft.util.container.InventoryDrops;
 public class BoilingPotBlockEntity extends BlockEntity {
 
     public static final int OUTPUT_SLOT = 0;
+
     private ItemStack processingItem = ItemStack.EMPTY;
     private ItemStack clientItem = ItemStack.EMPTY;
+
+    private boolean processing = false;
+    private boolean processingPaused = false;
+    private BoilingPotRecipe.HeatType processingHeat = BoilingPotRecipe.HeatType.NONE;
+
+    private int progress = 0;
+    private int maxProgress = 200;
+
+    private FluidStack processingFrom = FluidStack.EMPTY;
+    private FluidStack processingTo = FluidStack.EMPTY;
+
+    private FluidStack clientFrom = FluidStack.EMPTY;
+    private FluidStack clientTo = FluidStack.EMPTY;
+
+    private long clientAnimStartTime = 0L;
+    private long clientPausedAtTime = 0L;
+    private long clientTotalPausedTicks = 0L;
+
+    public static final int TANK_CAPACITY = 1000;
 
     private final ItemStackHandler items = new ItemStackHandler(1) {
         @Override
@@ -54,8 +74,6 @@ public class BoilingPotBlockEntity extends BlockEntity {
     };
 
     private LazyOptional<IItemHandler> lazyItems = LazyOptional.empty();
-
-    public static final int TANK_CAPACITY = 1000;
 
     private final FluidTank INPUT = new FluidTank(TANK_CAPACITY) {
         @Override
@@ -82,17 +100,6 @@ public class BoilingPotBlockEntity extends BlockEntity {
             return true;
         }
     };
-
-    private FluidStack clientFrom = FluidStack.EMPTY;
-    private FluidStack clientTo = FluidStack.EMPTY;
-
-    private int progress = 0;
-    private int maxProgress = 200;
-
-    private boolean processing = false;
-    private FluidStack processingFrom = FluidStack.EMPTY;
-    private FluidStack processingTo = FluidStack.EMPTY;
-    private long processStartGameTime = 0L;
 
     private LazyOptional<IFluidHandler> lazyFluid = LazyOptional.empty();
 
@@ -227,9 +234,17 @@ public class BoilingPotBlockEntity extends BlockEntity {
         if (maxProgress <= 0) return 0f;
         if (level == null) return 0f;
 
-        float elapsed = (float)((level.getGameTime() - processStartGameTime) + partialTick);
-        float t = elapsed / (float) maxProgress;
+        long now = level.getGameTime();
 
+        long pausedExtra = 0L;
+        if (processingPaused) {
+            pausedExtra = Math.max(0L, now - clientPausedAtTime);
+        }
+
+        float elapsed = (float) ((now - clientAnimStartTime) - clientTotalPausedTicks - pausedExtra);
+        if (!processingPaused) elapsed += partialTick;
+
+        float t = elapsed / (float) maxProgress;
         if (t < 0f) t = 0f;
         if (t > 1f) t = 1f;
         return t;
@@ -250,18 +265,14 @@ public class BoilingPotBlockEntity extends BlockEntity {
 
         BoilingPotRecipe.HeatType heat = getHeatType(level, pos);
 
-        if (heat == BoilingPotRecipe.HeatType.NONE) {
-            if (processing) {
-                setChanged(level, pos, state);
-            }
-            return;
-        }
-
         if (!processing) {
-            if (OUTPUT.isEmpty() && INPUT.getFluidAmount() == TANK_CAPACITY) {
+            if (heat != BoilingPotRecipe.HeatType.NONE
+                    && OUTPUT.isEmpty()
+                    && INPUT.getFluidAmount() == TANK_CAPACITY) {
+
                 BoilingPotRecipe recipe = findRecipe(INPUT.getFluid(), heat);
                 if (recipe != null) {
-                    startProcessing(recipe);
+                    startProcessing(recipe, heat);
                     setChanged(level, pos, state);
                     syncToClient();
                 }
@@ -269,13 +280,28 @@ public class BoilingPotBlockEntity extends BlockEntity {
             return;
         }
 
+        boolean canRunNow = true;
+        if (heat == BoilingPotRecipe.HeatType.NONE) canRunNow = false;
+        if (heat != processingHeat) canRunNow = false;
+        if (!canInsertOutputItem(processingItem)) canRunNow = false;
+
+        if (!canRunNow) {
+            if (!processingPaused) {
+                processingPaused = true;
+                setChanged(level, pos, state);
+                syncToClient();
+            }
+            return;
+        }
+
+        if (processingPaused) {
+            processingPaused = false;
+            setChanged(level, pos, state);
+            syncToClient();
+        }
+
         progress++;
         if (progress >= maxProgress) {
-            if (!canInsertOutputItem(processingItem)) {
-                progress = maxProgress;
-                setChanged(level, pos, state);
-                return;
-            }
             finishProcessing();
             syncToClient();
         }
@@ -283,16 +309,17 @@ public class BoilingPotBlockEntity extends BlockEntity {
         setChanged(level, pos, state);
     }
 
-    private void startProcessing(BoilingPotRecipe recipe) {
+    private void startProcessing(BoilingPotRecipe recipe, BoilingPotRecipe.HeatType heat) {
         processing = true;
+        processingPaused = false;
+        processingHeat = heat;
+
         progress = 0;
         maxProgress = Math.max(1, recipe.getMaxProgress());
 
         processingFrom = recipe.getFrom().copy();
         processingTo = recipe.getTo().copy();
         processingItem = recipe.getOutputItem().copy();
-
-        processStartGameTime = level == null ? 0L : level.getGameTime();
 
         clientFrom = processingFrom.copy();
         clientTo = processingTo.copy();
@@ -306,6 +333,9 @@ public class BoilingPotBlockEntity extends BlockEntity {
         insertOutputItem(processingItem);
 
         processing = false;
+        processingPaused = false;
+        processingHeat = BoilingPotRecipe.HeatType.NONE;
+
         progress = 0;
 
         processingFrom = FluidStack.EMPTY;
@@ -342,8 +372,6 @@ public class BoilingPotBlockEntity extends BlockEntity {
         return null;
     }
 
-    private record Conversion(FluidStack from, FluidStack to, int maxProgress) {}
-
     private void syncToClient() {
         if (level == null || level.isClientSide()) return;
         BlockState st = getBlockState();
@@ -357,9 +385,11 @@ public class BoilingPotBlockEntity extends BlockEntity {
         tag.put("items", items.serializeNBT());
 
         tag.putBoolean("processing", processing);
+        tag.putBoolean("processingPaused", processingPaused);
+        tag.putInt("processingHeat", processingHeat.ordinal());
+
         tag.putInt("progress", progress);
         tag.putInt("maxProgress", maxProgress);
-        tag.putLong("processStartGameTime", processStartGameTime);
 
         if (!processingItem.isEmpty()) tag.put("processingItem", processingItem.save(new CompoundTag()));
         if (!clientItem.isEmpty()) tag.put("clientItem", clientItem.save(new CompoundTag()));
@@ -382,9 +412,15 @@ public class BoilingPotBlockEntity extends BlockEntity {
         if (tag.contains("items")) items.deserializeNBT(tag.getCompound("items"));
 
         processing = tag.getBoolean("processing");
+        processingPaused = tag.getBoolean("processingPaused");
+
+        int h = tag.getInt("processingHeat");
+        processingHeat = (h >= 0 && h < BoilingPotRecipe.HeatType.values().length)
+                ? BoilingPotRecipe.HeatType.values()[h]
+                : BoilingPotRecipe.HeatType.NONE;
+
         progress = tag.getInt("progress");
         maxProgress = tag.getInt("maxProgress");
-        processStartGameTime = tag.getLong("processStartGameTime");
 
         processingItem = tag.contains("processingItem") ? ItemStack.of(tag.getCompound("processingItem")) : ItemStack.EMPTY;
         clientItem = tag.contains("clientItem") ? ItemStack.of(tag.getCompound("clientItem")) : ItemStack.EMPTY;
@@ -394,6 +430,59 @@ public class BoilingPotBlockEntity extends BlockEntity {
 
         clientFrom = tag.contains("clientFrom") ? FluidStack.loadFluidStackFromNBT(tag.getCompound("clientFrom")) : FluidStack.EMPTY;
         clientTo = tag.contains("clientTo") ? FluidStack.loadFluidStackFromNBT(tag.getCompound("clientTo")) : FluidStack.EMPTY;
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag) {
+        boolean prevProcessing = this.processing;
+        boolean prevPaused = this.processingPaused;
+
+        load(tag);
+
+        if (level != null && level.isClientSide()) {
+            long now = level.getGameTime();
+
+            if (!prevProcessing && this.processing) {
+                clientAnimStartTime = now;
+                clientTotalPausedTicks = 0L;
+                clientPausedAtTime = 0L;
+            }
+
+            if (prevProcessing && !this.processing) {
+                clientAnimStartTime = 0L;
+                clientTotalPausedTicks = 0L;
+                clientPausedAtTime = 0L;
+            }
+
+            if (!prevPaused && this.processingPaused) {
+                clientPausedAtTime = now;
+            }
+
+            if (prevPaused && !this.processingPaused) {
+                clientTotalPausedTicks += Math.max(0L, now - clientPausedAtTime);
+                clientPausedAtTime = 0L;
+            }
+        }
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            handleUpdateTag(tag);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag);
+        return tag;
     }
 
     public FluidStack getClientPreviewTo() {
@@ -445,8 +534,7 @@ public class BoilingPotBlockEntity extends BlockEntity {
         ItemStack held = player.getItemInHand(hand);
 
         if (!held.isEmpty()) {
-            boolean did = FluidUtil.interactWithFluidHandler(player, hand, level, worldPosition, null);
-            return did;
+            return FluidUtil.interactWithFluidHandler(player, hand, level, worldPosition, null);
         }
 
         ItemStack out = items.getStackInSlot(OUTPUT_SLOT);
@@ -463,28 +551,5 @@ public class BoilingPotBlockEntity extends BlockEntity {
         }
 
         return false;
-    }
-
-    @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag);
-        return tag;
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
-    }
-
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        CompoundTag tag = pkt.getTag();
-        if (tag != null) load(tag);
     }
 }

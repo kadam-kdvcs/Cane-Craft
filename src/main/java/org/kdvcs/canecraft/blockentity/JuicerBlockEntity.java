@@ -38,7 +38,7 @@ import org.kdvcs.canecraft.init.CaneCraftMessages;
 import org.kdvcs.canecraft.networking.packet.JuicerSyncS2CPacket;
 import org.kdvcs.canecraft.recipe.JuicerRecipe;
 import org.kdvcs.canecraft.util.container.InventoryDrops;
-import org.kdvcs.canecraft.util.fluid.FluidContainerTransfer;
+import org.kdvcs.canecraft.util.container.FluidContainerTransfer;
 
 import java.util.Optional;
 

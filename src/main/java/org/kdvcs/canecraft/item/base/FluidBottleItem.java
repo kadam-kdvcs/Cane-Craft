@@ -74,6 +74,7 @@ public class FluidBottleItem extends Item {
         return true;
     }
 
+    //FOOD PROPERTIES FOR EACH DRINK
     @Override
     public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
         FluidStack fs = getFluid(stack);
@@ -95,6 +96,14 @@ public class FluidBottleItem extends Item {
                     .build();
         }
 
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_MOLASSES.get())) {
+            return new FoodProperties.Builder()
+                    .nutrition(3)
+                    .saturationMod(0.7f)
+                    .alwaysEat()
+                    .build();
+        }
+
         return null;
     }
 
@@ -102,8 +111,9 @@ public class FluidBottleItem extends Item {
         FluidStack fs = getFluid(stack);
         if (fs.isEmpty()) return 0;
 
-        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_JUICE.get())) return 32;
-        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_SYRUP.get())) return 64;
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_JUICE.get())) return 24;
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_SYRUP.get())) return 48;
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_MOLASSES.get())) return 64;
 
         return 0;
     }
@@ -111,6 +121,7 @@ public class FluidBottleItem extends Item {
     private SoundEvent getDrinkSound(ItemStack stack) {
         FluidStack fs = getFluid(stack);
         if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_CANE_SYRUP.get())) return SoundEvents.HONEY_DRINK;
+        if (fs.getFluid().isSame(CaneCraftFluids.SOURCE_MOLASSES.get())) return SoundEvents.HONEY_DRINK;
         return SoundEvents.GENERIC_DRINK;
     }
 

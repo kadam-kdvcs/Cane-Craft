@@ -2,8 +2,8 @@
   "type": "canecraft:juicer",
 
   "ingredient": {
-    "item": "minecraft:sugar_cane",
-    "count": 3
+    "item": "canecraft:peeled_sugar_cane",
+    "count": 1
   },
 
   "result": {

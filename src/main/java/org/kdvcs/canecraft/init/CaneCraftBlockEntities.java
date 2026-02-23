@@ -7,6 +7,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.kdvcs.canecraft.CaneCraft;
 import org.kdvcs.canecraft.blockentity.BoilingPotBlockEntity;
+import org.kdvcs.canecraft.blockentity.CanePeelingTableBlockEntity;
 import org.kdvcs.canecraft.blockentity.JuicerBlockEntity;
 
 public class CaneCraftBlockEntities {
@@ -22,6 +23,10 @@ public class CaneCraftBlockEntities {
             BLOCK_ENTITIES.register("boiling_pot_be", () ->
                     BlockEntityType.Builder.of(BoilingPotBlockEntity::new,
                             CaneCraftBlocks.BOILING_POT.get()).build(null));
+    public static final RegistryObject<BlockEntityType<CanePeelingTableBlockEntity>> CANE_PEELING_TABLE_BE =
+            BLOCK_ENTITIES.register("cane_peeling_table_be", () ->
+                    BlockEntityType.Builder.of(CanePeelingTableBlockEntity::new,
+                            CaneCraftBlocks.CANE_PEELING_TABLE.get()).build(null));
     //endregion
 
     public static void register(IEventBus eventBus) {

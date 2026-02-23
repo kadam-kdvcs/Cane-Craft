@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "canecraft:item/molasses"
+    "layer0": "canecraft:item/peeled_sugar_cane"
   }
 }

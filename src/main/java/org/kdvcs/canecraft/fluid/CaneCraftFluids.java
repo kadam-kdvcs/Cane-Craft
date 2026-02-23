@@ -28,6 +28,11 @@ public class CaneCraftFluids {
             () -> new ForgeFlowingFluid.Source(CaneCraftFluids.CANE_SYRUP_PROPERTIES));
     public static final RegistryObject<FlowingFluid> FLOWING_CANE_SYRUP = FLUIDS.register("flowing_cane_syrup",
             () -> new ForgeFlowingFluid.Flowing(CaneCraftFluids.CANE_SYRUP_PROPERTIES));
+
+    public static final RegistryObject<FlowingFluid> SOURCE_MOLASSES = FLUIDS.register("molasses_fluid",
+            () -> new ForgeFlowingFluid.Source(CaneCraftFluids.MOLASSES_PROPERTIES));
+    public static final RegistryObject<FlowingFluid> FLOWING_MOLASSES = FLUIDS.register("flowing_molasses",
+            () -> new ForgeFlowingFluid.Flowing(CaneCraftFluids.MOLASSES_PROPERTIES));
     //endregion
 
     //region BucketItem & Properties
@@ -48,6 +53,15 @@ public class CaneCraftFluids {
             CaneCraftFluidTypes.CANE_SYRUP_TYPE, SOURCE_CANE_SYRUP, FLOWING_CANE_SYRUP)
             .slopeFindDistance(8).levelDecreasePerBlock(2)
             .bucket(CANE_SYRUP_BUCKET);
+
+    public static final RegistryObject<Item> MOLASSES_BUCKET =
+            FLUID_ITEMS.register("molasses_bucket",
+                    () -> new BucketItem(SOURCE_MOLASSES,
+                            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final ForgeFlowingFluid.Properties MOLASSES_PROPERTIES = new ForgeFlowingFluid.Properties(
+            CaneCraftFluidTypes.MOLASSES_TYPE, SOURCE_MOLASSES, FLOWING_MOLASSES)
+            .slopeFindDistance(8).levelDecreasePerBlock(2)
+            .bucket(MOLASSES_BUCKET);
     //endregion
 
     public static void register(IEventBus eventBus) {
