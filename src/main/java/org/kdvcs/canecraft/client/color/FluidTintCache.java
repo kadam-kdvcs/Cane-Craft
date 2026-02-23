@@ -42,6 +42,7 @@ public class FluidTintCache {
 
                     put(rm, CaneCraftFluidTypes.CANE_JUICE_STILL_RL);
                     put(rm, CaneCraftFluidTypes.CANE_SYRUP_STILL_RL);
+                    put(rm, CaneCraftFluidTypes.MOLASSES_STILL_RL);
 
                 }, backgroundExecutor).thenCompose(barrier::wait);
             }
